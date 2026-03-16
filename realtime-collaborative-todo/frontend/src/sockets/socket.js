@@ -1,0 +1,27 @@
+import { io } from "socket.io-client";
+
+let socket = null;
+
+export const getSocket = () => socket;
+
+export const connectSocket = (token) => {
+  if (socket?.connected) return socket;
+
+  socket = io(import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5000", {
+    auth: { token },
+    transports: ["websocket", "polling"],
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionAttempts: 5,
+  });
+
+  socket.on("connect", () => console.log("[Socket] Connected:", socket.id));
+  socket.on("disconnect", (r) => console.log("[Socket] Disconnected:", r));
+  socket.on("connect_error", (e) => console.error("[Socket] Error:", e.message));
+
+  return socket;
+};
+
+export const disconnectSocket = () => {
+  if (socket) { socket.disconnect(); socket = null; }
+};
